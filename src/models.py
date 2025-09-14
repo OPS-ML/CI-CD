@@ -4,6 +4,12 @@ Model training script with modular functions for better testability.
 This script contains functions for creating, training, evaluating, saving, and loading
 a BaseEstimator model for the Iris dataset. It also includes functions for
 saving and loading associated metadata.
+
+Скрипт обучения модели с модульными функциями для лучшей тестируемости.
+
+Этот скрипт содержит функции для создания, обучения, оценки, сохранения и загрузки
+модели BaseEstimator для набора данных Iris. Он также включает функции для
+сохранения и загрузки связанных метаданных.
 """
 
 import os
