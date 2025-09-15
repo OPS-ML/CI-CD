@@ -45,28 +45,28 @@ jobs:
       - name: Run ruff
         run: ruff check ${PATH_FOR_LINT}
 
-  # test:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v4
-  #       with:
-  #         python-version: '3.8'
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.8'
 
-  #     - name: Install dependencies
-  #       run: |
-  #         source .bashrc
-  #         pip install --upgrade pip
-  #         pip install -r requirements/requirements-test.txt
-  #         pip install -r requirements/requirements.txt
+      - name: Install dependencies
+        run: |
+          source .bashrc
+          pip install --upgrade pip
+          pip install -r requirements/requirements-test.txt
+          pip install -r requirements/requirements.txt
 
-  #     - name: Run pytest
-  #       run: |
-  #         source .bashrc
-  #         pytest --cov=src tests
+      - name: Run pytest
+        run: |
+          source .bashrc
+          pytest --cov=src tests
 
   # build:
   #   runs-on: ubuntu-latest
