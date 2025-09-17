@@ -70,7 +70,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    needs: [lint, test]
+    needs: [lint, test] #  запускаются после lint и test
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -85,28 +85,35 @@ jobs:
           target: ${{ env.DEPLOY_PATH }}  # куда копируем
 
       - name: Install dependencies on VM # подключаемся к вертуалке и запускаем скрипт
+      # cd ${{ env.DEPLOY_PATH }} # переходим в дирректорию
+      # if [[ -d .venv ]]; then 
+      # source .venv/bin/activate # переходим в вертуальную среду
+      # pip install --upgrade pip # обновляем pip
+      # pip install -r requirements/requirements.txt # устанавливаем основные зависимости
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ env.SERVER_HOST }}
           username: ${{ env.SERVER_USER }}
           key: ${{ env.SSH_PRIVATE_KEY }}
           script: |
-            cd ${{ env.DEPLOY_PATH }} # переходим в дирректорию
+            cd ${{ env.DEPLOY_PATH }} 
             source .bashrc
             ls -la # смотрим что там есть 
 
-            if [[ -d .venv ]]; then # если нет дирректории устанавливаем 
+            if [[ -d .venv ]]; then 
               echo "Virtual environment already exists. Skipping creation."
             else
               python3 -m venv .venv
             fi
 
-            source .venv/bin/activate # переходим в вертуальную среду
-            pip install --upgrade pip # обновляем pip
-            pip install -r requirements/requirements.txt # устанавливаем основные зависимости
+            source .venv/bin/activate 
+            pip install --upgrade pip 
+            pip install -r requirements/requirements.txt 
   deploy:
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build] #  запускаются после build
+    #source .venv/bin/activate # активировали вертуальное окружение
+    #chmod +x scripts/entrypoint.sh # добавили права скрипту на исполнение
     steps:
       - name: Deploy application
         uses: appleboy/ssh-action@v1
@@ -118,5 +125,5 @@ jobs:
             cd ${{ env.DEPLOY_PATH }}
             source .bashrc
             source .venv/bin/activate
-            chmod +x scripts/entrypoint.sh # добавили права скрипту на исполнение
+            chmod +x scripts/entrypoint.sh 
             bash scripts/entrypoint.sh
