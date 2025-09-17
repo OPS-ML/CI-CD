@@ -9,10 +9,10 @@ on:
 
 env:
   PATH_FOR_LINT: "src config tests"
-  # SERVER_USER: ${{ secrets.SERVER_USER }}
-  # SERVER_HOST: ${{ secrets.SERVER_HOST }}
-  # SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-  # DEPLOY_PATH: "/home/${{ secrets.SERVER_USER }}/otus-cicd"
+  SERVER_USER: ${{ secrets.SERVER_USER }}
+  SERVER_HOST: ${{ secrets.SERVER_HOST }}
+  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+  DEPLOY_PATH: "/home/${{ secrets.SERVER_USER }}/otus-cicd"
 
 jobs:
   lint:
@@ -68,55 +68,55 @@ jobs:
           source .bashrc
           pytest --cov=src tests
 
-  # build:
-  #   runs-on: ubuntu-latest
-  #   needs: [lint, test]
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
+  build:
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  #     - name: Copy files to VM
-  #       uses: appleboy/scp-action@v1
-  #       with:
-  #         host: ${{ env.SERVER_HOST }}
-  #         username: ${{ env.SERVER_USER }}
-  #         key: ${{ env.SSH_PRIVATE_KEY }}
-  #         source: ".bashrc,requirements,src,config,models,data,scripts"
-  #         target: ${{ env.DEPLOY_PATH }}
+      - name: Copy files to VM # подключаемся к вертуалке и копиреум репозиторий
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ env.SERVER_HOST }}
+          username: ${{ env.SERVER_USER }}
+          key: ${{ env.SSH_PRIVATE_KEY }}
+          source: ".bashrc,requirements,src,config,models,data,scripts" # что копируем
+          target: ${{ env.DEPLOY_PATH }}  # куда копируем
 
-  #     - name: Install dependencies on VM
-  #       uses: appleboy/ssh-action@v1
-  #       with:
-  #         host: ${{ env.SERVER_HOST }}
-  #         username: ${{ env.SERVER_USER }}
-  #         key: ${{ env.SSH_PRIVATE_KEY }}
-  #         script: |
-  #           cd ${{ env.DEPLOY_PATH }}
-  #           source .bashrc
-  #           ls -la
+      - name: Install dependencies on VM # подключаемся к вертуалке и запускаем скрипт
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.SERVER_HOST }}
+          username: ${{ env.SERVER_USER }}
+          key: ${{ env.SSH_PRIVATE_KEY }}
+          script: |
+            cd ${{ env.DEPLOY_PATH }} # переходим в дирректорию
+            source .bashrc
+            ls -la # смотрим что там есть 
 
-  #           if [[ -d .venv ]]; then
-  #             echo "Virtual environment already exists. Skipping creation."
-  #           else
-  #             python3 -m venv .venv
-  #           fi
+            if [[ -d .venv ]]; then # если нет дирректории устанавливаем 
+              echo "Virtual environment already exists. Skipping creation."
+            else
+              python3 -m venv .venv
+            fi
 
-  #           source .venv/bin/activate
-  #           pip install --upgrade pip
-  #           pip install -r requirements/requirements.txt
-  # deploy:
-  #   runs-on: ubuntu-latest
-  #   needs: [build]
-  #   steps:
-  #     - name: Deploy application
-  #       uses: appleboy/ssh-action@v1
-  #       with:
-  #         host: ${{ env.SERVER_HOST }}
-  #         username: ${{ env.SERVER_USER }}
-  #         key: ${{ env.SSH_PRIVATE_KEY }}
-  #         script: |
-  #           cd ${{ env.DEPLOY_PATH }}
-  #           source .bashrc
-  #           source .venv/bin/activate
-  #           chmod +x scripts/entrypoint.sh
-  #           bash scripts/entrypoint.sh
+            source .venv/bin/activate # переходим в вертуальную среду
+            pip install --upgrade pip # обновляем pip
+            pip install -r requirements/requirements.txt # устанавливаем основные зависимости
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - name: Deploy application
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.SERVER_HOST }}
+          username: ${{ env.SERVER_USER }}
+          key: ${{ env.SSH_PRIVATE_KEY }}
+          script: |
+            cd ${{ env.DEPLOY_PATH }}
+            source .bashrc
+            source .venv/bin/activate
+            chmod +x scripts/entrypoint.sh # добавили права скрипту на исполнение
+            bash scripts/entrypoint.sh
